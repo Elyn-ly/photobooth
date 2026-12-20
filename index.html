@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="miffy.png" type="image/png">
+  <title>Cheonsa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-xmas-pastel min-h-screen text-[#2d2326] select-none relative overflow-x-hidden">
+
+  <!-- CAPA DE COPOS DE NIEVE Y BRILLOS CAYENDO -->
+  <div id="snow-layer" class="pointer-events-none fixed inset-0 overflow-hidden z-0"></div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="relative z-10">
+
+    <!-- PANTALLA 1: INICIO -->
+    <section id="screen-home" class="max-w-md mx-auto px-6 py-8 flex flex-col justify-center min-h-screen text-center">
+      <!-- Indicador superior derecho -->
+      <div class="self-end mb-4">
+        <span id="connection-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 shadow-sm text-xs font-bold text-[#4a353b] border border-pink-100">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span>
+          Local Mode
+        </span>
+      </div>
+
+      <!-- Etiqueta navideña -->
+      <div class="mx-auto mb-5">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 shadow-sm border border-pink-100 text-[11px] font-bold tracking-wider text-[#d9467a] uppercase">
+          🎄 Merry Christmas
+        </span>
+      </div>
+
+      <!-- Título y subtítulo -->
+      <h1 class="text-4xl font-bold text-[#2b2124] leading-tight mb-3">
+        Photo Booth
+      </h1>
+      <p class="text-sm text-[#6e5a60] max-w-xs mx-auto mb-8 leading-relaxed">
+        This is my second long distance gift for you. I hope you like it!
+      </p>
+
+      <!-- Tarjeta principal -->
+      <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-6 shadow-xl border border-pink-100/80">
+        <button id="btn-create-room" class="w-full py-4 rounded-full bg-gradient-to-r from-[#e04882] to-[#d63b75] hover:opacity-95 text-white font-bold text-lg shadow-[0_6px_0_#b52b5e] active:translate-y-1 active:shadow-[0_2px_0_#b52b5e] transition flex items-center justify-center gap-2 mb-5">
+          <span>Create Room</span>
+          
+        </button>
+
+        <div class="relative flex py-2 items-center mb-4">
+          <div class="flex-grow border-t border-pink-100"></div>
+          <span class="flex-shrink mx-3 text-[11px] font-bold tracking-wider text-gray-400 uppercase">
+            Or join with a code
+          </span>
+          <div class="flex-grow border-t border-pink-100"></div>
+        </div>
+
+        <div class="flex gap-2.5 items-center">
+          <input id="input-room-code" type="text" maxlength="5" placeholder="code"
+            class="flex-1 text-center uppercase tracking-[0.25em] font-bold text-base py-3.5 rounded-2xl border-2 border-pink-200/80 focus:border-[#e04882] outline-none placeholder:text-gray-300" />
+          <button id="btn-join-room" class="px-6 py-3.5 rounded-2xl bg-[#231d1f] text-white font-bold text-base hover:opacity-90 transition shadow-md">
+            Enter
+          </button>
+        </div>
+      </div>
+
+      <!-- Enlace modo prueba -->
+      <button id="btn-solo-mode" class="mt-8 mx-auto text-sm font-bold text-[#7d686e] underline decoration-pink-300 underline-offset-4 hover:text-[#d9467a] transition">
+        Test mode
+      </button>
+    </section>
+
+    <!-- PANTALLA 2: SALA DE ESPERA CON CÓDIGO -->
+    <section id="screen-lobby" class="hidden max-w-md mx-auto p-6 flex flex-col justify-center min-h-screen text-center">
+      <button onclick="goToScreen('screen-home')" class="self-start mb-6 px-4 py-1.5 rounded-full bg-white text-[#d9467a] font-bold text-sm shadow-sm">
+        &lt; Back
+      </button>
+      <h2 class="text-2xl font-bold mb-1">Send this code</h2>
+      <p class="text-sm text-[#6e5a60] mb-6">Or share the link</p>
+
+      <div class="bg-white/95 rounded-[2rem] p-6 shadow-xl border border-pink-100">
+        <div id="code-boxes" class="flex justify-center gap-2 mb-5"></div>
+
+        <div class="flex gap-3 justify-center mb-4">
+          <button id="btn-copy-link" class="flex-1 py-2.5 rounded-full border border-pink-200 text-[#d9467a] font-bold text-sm hover:bg-pink-50 transition">
+            Copy link
+          </button>
+          <button id="btn-share-link" class="flex-1 py-2.5 rounded-full border border-pink-200 text-[#d9467a] font-bold text-sm hover:bg-pink-50 transition">
+            Share
+          </button>
+        </div>
+
+        <p id="lobby-status" class="text-sm text-[#d9467a] font-bold animate-pulse">
+          ● Waiting for your friend...
+        </p>
+      </div>
+
+      <button id="btn-lobby-solo" class="mt-8 text-sm font-bold text-[#6e5a60] hover:text-[#d9467a]">
+        Take photos on your own while you wait
+      </button>
+    </section>
+
+    <!-- PANTALLA 3: ELEGIR FORMATO -->
+    <section id="screen-layout" class="hidden max-w-md mx-auto p-6 min-h-screen flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="goToScreen('screen-home')" class="px-4 py-1.5 rounded-full bg-white text-[#d9467a] font-bold text-sm shadow-sm">
+          &lt; Back
+        </button>
+        <span class="text-sm text-[#6e5a60] font-bold">Choose a Layout</span>
+        <div class="w-16"></div>
+      </div>
+
+      <div id="layout-grid" class="grid grid-cols-2 gap-4 flex-1 content-center"></div>
+
+      <button id="btn-to-frames" class="mt-6 w-full py-4 rounded-full bg-gradient-to-r from-[#e04882] to-[#d63b75] text-white font-bold shadow-[0_5px_0_#b52b5e]">
+        Next
+      </button>
+    </section>
+
+    <!-- PANTALLA 4: ELEGIR MARCO PERSONALIZADO -->
+    <section id="screen-frames" class="hidden max-w-md mx-auto p-6 min-h-screen flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="goToScreen('screen-layout')" class="px-4 py-1.5 rounded-full bg-white text-[#d9467a] font-bold text-sm shadow-sm">
+          &lt; Next
+        </button>
+        <span class="text-sm text-[#6e5a60] font-bold">Choose a Frame</span>
+        <div class="w-16"></div>
+      </div>
+
+      <div id="frames-grid" class="grid grid-cols-2 gap-4 items-start auto-rows-max content-start overflow-y-auto pb-4"></div>
+
+      <button id="btn-start-booth" class="mt-4 w-full py-4 rounded-full bg-gradient-to-r from-[#e04882] to-[#d63b75] text-white font-bold shadow-[0_5px_0_#b52b5e]">
+        Go to Camera
+      </button>
+    </section>
+
+    <!-- PANTALLA 5: CABINA DE FOTOS EN VIVO -->
+    <section id="screen-booth" class="hidden max-w-lg mx-auto p-4 min-h-screen flex flex-col items-center justify-between">
+      <div class="w-full flex justify-between items-center">
+        <button onclick="goToScreen('screen-frames')" class="px-4 py-1.5 rounded-full bg-white text-[#d9467a] font-bold text-sm shadow-sm">
+          &lt; Frames
+        </button>
+        <span id="shot-counter" class="px-4 py-1 rounded-full bg-white font-bold text-sm text-[#d9467a] shadow-sm">
+          Photp 1 / 4
+        </span>
+        <button id="btn-flip-mirror" class="px-3 py-1.5 rounded-full bg-white text-xs font-bold shadow-sm">
+          Mirrored
+        </button>
+      </div>
+
+      <div class="relative my-3 flex items-center justify-center">
+        <canvas id="live-canvas" class="rounded-2xl shadow-xl max-h-[65vh] w-auto bg-white"></canvas>
+        <div id="countdown-overlay" class="hidden absolute inset-0 flex items-center justify-center bg-black/20 rounded-2xl">
+          <span id="countdown-number" class="text-7xl font-bold text-white drop-shadow-lg">3</span>
+        </div>
+      </div>
+
+      <video id="local-video" autoplay playsinline muted class="hidden"></video>
+      <video id="remote-video" autoplay playsinline class="hidden"></video>
+
+      <button id="btn-capture" class="w-full max-w-xs py-4 rounded-full bg-gradient-to-r from-[#e04882] to-[#d63b75] text-white font-bold text-lg shadow-[0_5px_0_#b52b5e] transition">
+        Take Photos
+      </button>
+    </section>
+
+    <!-- PANTALLA 6: EDITOR FINAL -->
+    <section id="screen-editor" class="hidden max-w-lg mx-auto p-4 min-h-screen flex flex-col items-center">
+      <div class="w-full flex justify-between items-center mb-2">
+        <button onclick="goToScreen('screen-frames')" class="px-4 py-1.5 rounded-full bg-white text-[#d9467a] font-bold text-sm shadow-sm">
+          &lt; Retake
+        </button>
+        <span class="text-sm font-bold text-[#d9467a]">Decorate</span>
+        <button id="btn-clear-decorations" class="px-3 py-1.5 rounded-full bg-white text-xs font-bold text-gray-500 shadow-sm">
+          Clear
+        </button>
+      </div>
+
+      <div class="relative my-2 flex justify-center">
+        <canvas id="editor-canvas" class="rounded-xl shadow-xl max-h-[52vh] w-auto bg-white touch-none"></canvas>
+      </div>
+
+      <div class="flex gap-2 my-3">
+        <button data-tab="stickers" class="tab-btn px-4 py-2 rounded-full bg-[#231d1f] text-white font-bold text-sm">
+          Stickers
+        </button>
+        <button data-tab="draw" class="tab-btn px-4 py-2 rounded-full bg-white text-[#2d2326] font-bold text-sm shadow-sm">
+          Draw
+        </button>
+        <button data-tab="text" class="tab-btn px-4 py-2 rounded-full bg-white text-[#2d2326] font-bold text-sm shadow-sm">
+          Text
+        </button>
+      </div>
+
+      <div id="panel-stickers" class="w-full bg-white/95 rounded-2xl p-3 shadow-sm mb-3">
+        <p class="text-xs text-gray-400 mb-2 text-center">Tap a sticker to add it, then drag it onto the photo</p>
+        <div id="stickers-grid" class="grid grid-cols-5 gap-2 max-h-32 overflow-y-auto"></div>
+      </div>
+
+      <div id="panel-draw" class="hidden w-full bg-white/95 rounded-2xl p-3 shadow-sm mb-3 flex items-center justify-around">
+        <label class="text-xs font-bold">Color:
+          <input id="draw-color" type="color" value="#e04882" class="ml-1 w-8 h-8 rounded cursor-pointer" />
+        </label>
+        <label class="text-xs font-bold">Thickness:
+          <input id="draw-size" type="range" min="2" max="16" value="5" class="ml-1 w-24" />
+        </label>
+      </div>
+
+      <div id="panel-text" class="hidden w-full bg-white/95 rounded-2xl p-3 shadow-sm mb-3 flex gap-2">
+        <input id="custom-text-input" type="text" placeholder="Write something sweet..." class="flex-1 px-3 py-2 rounded-xl border border-pink-200 text-sm outline-none" />
+        <input id="text-color" type="color" value="#d63b75" class="w-10 h-10 rounded cursor-pointer" />
+        <button id="btn-add-text" class="px-4 py-2 rounded-xl bg-[#e04882] text-white font-bold text-sm">
+          Add
+        </button>
+      </div>
+
+      <button id="btn-download" class="w-full py-4 rounded-full bg-gradient-to-r from-[#e04882] to-[#d63b75] text-white font-bold shadow-[0_5px_0_#b52b5e]">
+        Download Photo
+      </button>
+    </section>
+
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
